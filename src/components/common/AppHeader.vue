@@ -1,36 +1,36 @@
 <template>
-  <div class="header-container">
-    <router-link to="/">
-      <div class="title-container">
-        <span class="title">
-          Screen Share
-        </span>
-      </div>
+  <header class="app-header">
+    <router-link class="brand" to="/">
+      <brand-mark/>
+      <span>Screen Share</span>
     </router-link>
-    <div class="menu-container">
-      <button class="lang-button" @click="toggleLocale">{{ localeLabel }}</button>
-      <div class="themes">
-        <input id="theme-button" type="checkbox" :checked="isDarkTheme" @change="toggleTheme"/>
-        <label class="switch" for="theme-button"/>
-      </div>
+    <div class="tools">
+      <button type="button" class="lang" :lang="otherLocale" @click="toggleLocale">{{ otherLocale === 'ko' ? '한국어' : 'English' }}</button>
+      <button type="button" class="icon-btn" :aria-label="$t(isDarkTheme ? 'common.lightTheme' : 'common.darkTheme')"
+              :title="$t(isDarkTheme ? 'common.lightTheme' : 'common.darkTheme')" @click="toggleTheme">
+        <app-icon :name="isDarkTheme ? 'sun' : 'moon'"/>
+      </button>
     </div>
-  </div>
+  </header>
 </template>
 
 <script lang="ts">
 import { defineComponent } from 'vue';
 import store from '@/store';
 import { setLocale } from '@/i18n';
+import AppIcon from '@/components/common/AppIcon.vue';
+import BrandMark from '@/components/common/BrandMark.vue';
 
 export default defineComponent({
   name: 'AppHeader',
+  components: { AppIcon, BrandMark },
   computed: {
     isDarkTheme(): boolean {
-      return store.getters['commonStore/isDarkTheme'] ?? false;
+      return store.getters['commonStore/isDarkTheme'];
     },
-    localeLabel(): string {
-      // Show the language you can switch TO.
-      return this.$i18n.locale === 'ko' ? 'EN' : '한국어';
+    // The language you can switch to, written in that language.
+    otherLocale(): 'ko' | 'en' {
+      return this.$i18n.locale === 'ko' ? 'en' : 'ko';
     },
   },
   methods: {
@@ -38,132 +38,54 @@ export default defineComponent({
       store.dispatch('commonStore/toggleTheme');
     },
     toggleLocale() {
-      setLocale(this.$i18n.locale === 'ko' ? 'en' : 'ko');
+      setLocale(this.otherLocale);
     },
   },
 });
 </script>
 
 <style scoped>
-.header-container {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  grid-template-rows: 1fr;
-  padding: 5px 20px;
-  box-sizing: border-box;
-  height: 100%;
+.app-header {
+  display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: calc(8px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 8px calc(20px + env(safe-area-inset-left));
 }
 
-.header-container a {
-  text-decoration: none;
-  color: inherit;
-}
-
-.header-container a:visited {
-  color: inherit;
-}
-
-.title-container > .title {
-  margin-left: 10px;
-  font-size: 24px;
-  font-weight: bold;
-}
-
-@media (max-width: 500px) {
-
-}
-
-.header-container > .menu-container {
-  justify-self: right;
-  display: grid;
-  grid-auto-columns: minmax(0, auto);
-  grid-template-rows: 1fr;
-  grid-auto-flow: column;
-  grid-column-gap: 5px;
+.brand {
+  display: flex;
   align-items: center;
-}
-
-.lang-button {
-  background: transparent;
-  color: var(--base-color);
-  border: 1px solid var(--menu-hover-color);
-  padding: 5px 12px;
-  border-radius: 5px;
-  cursor: pointer;
-  transition: 0.2s;
-  font-size: 0.9em;
+  gap: 10px;
+  min-height: 44px;
+  color: var(--text);
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 700;
   white-space: nowrap;
 }
 
-.lang-button:hover {
-  background: var(--menu-hover-color);
+.tools { display: flex; align-items: center; gap: 4px; }
+
+.lang {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text-2);
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 500;
 }
 
-.menu-container a {
-  color: var(--base-color);
-  padding: 5px 15px;
-  border-radius: 5px;
-  box-sizing: border-box;
-  transition: 0.2s;
-  display: flex;
-  align-items: center;
-  text-align: center;
+@media (hover: hover) {
+  .lang:hover, .tools .icon-btn:hover { background: var(--surface-3); }
 }
 
-.icon-menus {
-  display: none;
+@media (max-width: 480px) {
+  .app-header { padding-left: 16px; padding-right: 8px; }
 }
-
-@media (max-width: 720px) {
-  .menu-container > a {
-    display: none;
-  }
-  .icon-menus {
-    display: flex;
-  }
-}
-
-.menu-container a:hover {
-  cursor: pointer;
-  background: var(--menu-hover-color);
-}
-
-.menu-container a.router-link-exact-active {
-  background: var(--menu-hover-color);
-}
-
-.themes {
-  align-self: center;
-}
-
-.themes input {
-  display: none;
-}
-
-.switch {
-  background-image: url(@/assets/light-mode.svg);
-  background-size: 25px 25px;
-  background-position: center;
-  background-repeat: no-repeat;
-  display: block;
-  width: 35px;
-  height: 35px;
-  color: white;
-  border-radius: 100%;
-  transform: rotate(90deg);
-  transition: 0.5s;
-}
-
-.themes input:checked + .switch {
-  background-image: url(@/assets/dark-mode.svg);
-  transform: rotate(0deg);
-}
-
-.themes .switch:hover {
-  cursor: pointer;
-  background-color: var(--hover-color);
-}
-
 </style>

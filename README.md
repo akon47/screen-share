@@ -9,7 +9,13 @@
 
 A browser-based screen sharing service. Start sharing your screen in one click and let others watch live — no installs, no plugins. Streaming runs peer-to-peer over WebRTC, with a signaling server only used to connect peers.
 
-![screenshare kimhwan kr_screen-sharing](https://user-images.githubusercontent.com/49547202/200319187-034b1193-d5a9-4563-bffc-92dc956d0c36.png)
+![A shared screen with chat on a PC](docs/pc.png)
+
+<p align="center">
+  <img alt="Watching on a phone" src="docs/phone.png" height="480">
+  &nbsp;
+  <img alt="Watching on a tablet in the dark theme" src="docs/tablet.png" height="480">
+</p>
 
 ## ✨ Features
 
@@ -23,7 +29,8 @@ A browser-based screen sharing service. Start sharing your screen in one click a
 - **QR code** and **copyable share link** for quickly inviting others.
 
 ### Interaction
-- **Real-time text chat** with **editable nicknames**.
+- **Real-time text chat**.
+- **Friendly automatic nicknames** such as *Bold Koala*, shown in each viewer's own language, which can be changed at any time.
 - **Emoji reactions** that float over the shared screen for everyone to see.
 - **Live host annotations** — draw over your screen with a pen/eraser, color and width selection. Strokes are broadcast to all viewers, replayed for late joiners, and can be cleared at any time.
 - **Host moderation** — kick viewers from the room.
@@ -33,20 +40,24 @@ A browser-based screen sharing service. Start sharing your screen in one click a
 - **Direct (P2P) vs relay (TURN)** connection badge.
 - **Adaptive bitrate** — the host automatically tunes per-viewer quality based on the packet loss each viewer reports.
 - **Manual quality presets** (Auto / 1080p / 720p / 480p).
-- **Automatic reconnection** with ICE restart, and **TURN fallback** for restrictive networks (mobile / CGNAT).
-- **Fullscreen** support and **auto-hiding, YouTube-style** player controls.
+- **Automatic reconnection** after a network change or a page reload, with ICE restart, and **TURN fallback** for restrictive networks (mobile / CGNAT).
+- **Pinch and double-tap zoom** for reading a large screen on a small one, and **fullscreen** with auto-hiding controls.
 
 ### Experience
-- **Dark / light theme** toggle.
+- **A layout for each device** — phone (upright and sideways), tablet and PC.
+- **Works on iPhone and iPad** — watch in Safari without installing anything.
+- **Dark / light theme** that follows the device until you choose one.
 - **Multilingual UI** — Korean and English.
 
+> Sharing a screen needs a desktop browser (Chrome, Edge, Firefox or Safari). Watching works on phones and tablets too.
+
 ## 📃 Usage
-- To share your screen with others, click **New Sharing** to create a room and pick a screen.
-- To watch someone else's screen, click **Join Sharing** and enter a channel ID (and password if required), or pick a room from **Browse Public Rooms**.
+- To share your screen, click **Share my screen**, create a room and pick a screen. Send the invite link or let others scan the QR code.
+- To watch someone else's screen, open the invite link, or paste it on the first page. You can also pick a room from **Browse public rooms**.
 
 ## 🛠️ Tech Stack
 - Vue 3 + TypeScript, Vuex, Vue Router, Vue I18n
-- WebRTC for peer-to-peer media, STOMP / SockJS over WebSocket for signaling
+- WebRTC for peer-to-peer media, SockJS over WebSocket for signaling
 
 ## 💻 Development
 ```bash

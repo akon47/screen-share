@@ -1,203 +1,111 @@
 <template>
-  <div class="public-channels-container">
-    <div class="public-channels-wrapper">
-      <div class="header-row">
-        <div class="form-title">{{ $t('publicList.title') }}</div>
-        <button class="refresh-button" :disabled="isLoading" @click="loadChannels">
-          ⟳ {{ $t('publicList.refresh') }}
-        </button>
-      </div>
-
-      <loading-spinner v-if="isLoading" class="list-spinner"/>
-
-      <div v-else-if="channels.length === 0" class="empty-message">
-        {{ $t('publicList.empty') }}
-        <router-link class="empty-create" to="/screen-sharing/create-channel">
-          {{ $t('publicList.goCreate') }}
-        </router-link>
-      </div>
-
-      <ul v-else class="channel-list">
-        <li v-for="channel in channels" :key="channel.channelId" class="channel-item">
-          <div class="channel-info">
-            <div class="channel-title">{{ channel.title || $t('publicList.untitled') }}</div>
-            <div class="channel-meta">
-              <span class="badge" :class="channel.hasPassword ? 'locked' : 'open'">
-                {{ channel.hasPassword ? '🔒 ' + $t('publicList.locked') : '🌐 ' + $t('publicList.open') }}
-              </span>
-              <span class="viewers">{{ $t('publicList.viewers', { count: channel.userCount }) }}</span>
-            </div>
-          </div>
-          <button class="join-button" :disabled="isLoading" @click="joinChannel(channel)">
-            {{ $t('publicList.join') }}
-          </button>
-        </li>
-      </ul>
+  <main class="page">
+    <div class="head">
+      <h1 class="page-title">{{ $t('publicList.title') }}</h1>
+      <button type="button" class="icon-btn" :class="{ busy: isLoading }" :disabled="isLoading" :aria-label="$t('publicList.refresh')"
+              :title="$t('publicList.refresh')" @click="load()">
+        <app-icon name="refresh"/>
+      </button>
     </div>
-  </div>
+
+    <div v-if="!loaded" class="state"><loading-spinner/></div>
+
+    <div v-else-if="failed" class="state">
+      <p>{{ $t('common.requestFailed') }}</p>
+      <button type="button" class="btn" @click="load()">{{ $t('common.retry') }}</button>
+    </div>
+
+    <div v-else-if="channels.length === 0" class="state">
+      <span class="state-icon"><app-icon name="monitor"/></span>
+      <p>{{ $t('publicList.empty') }}</p>
+      <router-link v-if="canShare" class="btn primary" to="/screen-sharing/create-channel">{{ $t('publicList.goCreate') }}</router-link>
+    </div>
+
+    <ul v-else class="rooms">
+      <li v-for="channel in channels" :key="channel.channelId">
+        <router-link class="card room" :to="`/screen-sharing/${channel.channelId}`">
+          <span class="info">
+            <strong>{{ channel.title || $t('publicList.untitled') }}</strong>
+            <small>
+              {{ $t('publicList.viewers', { count: channel.userCount }) }}<template v-if="channel.hasPassword"> · {{ $t('publicList.locked') }}</template>
+            </small>
+          </span>
+          <span class="enter">{{ $t('publicList.join') }}</span>
+        </router-link>
+      </li>
+    </ul>
+  </main>
 </template>
 
 <script lang="ts">
 import { defineComponent } from 'vue';
-import { getPublicChannels, joinSharingChannel } from '@/api/sharing';
+import { getPublicChannels } from '@/api/sharing';
 import { PublicChannelDto } from '@/api/models/sharing.dtos';
-import { HttpApiError } from '@/api/common/httpApiClient';
+import AppIcon from '@/components/common/AppIcon.vue';
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue';
+import { canCaptureScreen } from '@/utils/device';
+
+const REFRESH_INTERVAL_MS = 10000;
 
 export default defineComponent({
   name: 'PublicChannelsView',
-  components: { LoadingSpinner },
+  components: { AppIcon, LoadingSpinner },
   data() {
     return {
       channels: [] as PublicChannelDto[],
       isLoading: false,
+      loaded: false,
+      failed: false,
+      timer: 0,
+      canShare: canCaptureScreen(),
     };
   },
   methods: {
-    async loadChannels() {
-      this.isLoading = true;
+    async load(quiet = false) {
+      if (quiet && document.hidden) {
+        return;
+      }
+      this.isLoading = !quiet;
       try {
         const response = await getPublicChannels();
         this.channels = response.data ?? [];
+        this.failed = false;
       } catch {
-        this.channels = [];
+        // A failed background refresh keeps the list that is already there.
+        this.failed = !quiet || this.channels.length === 0;
       } finally {
         this.isLoading = false;
-      }
-    },
-    async joinChannel(channel: PublicChannelDto, password = '') {
-      try {
-        const response = await joinSharingChannel(channel.channelId, { password });
-        this.$router.push(`/screen-sharing/${response.channelId}?guestToken=${response.guestToken}`);
-      } catch (error) {
-        const apiError = error as HttpApiError;
-        if (apiError.isUnauthorized && apiError.isUnauthorized()) {
-          const entered = prompt(String(this.$t('publicList.passwordPrompt')));
-          if (entered) {
-            await this.joinChannel(channel, entered);
-          }
-        } else if (apiError.isNotFound && apiError.isNotFound()) {
-          this.$toast.error(String(this.$t('join.notFound')));
-          await this.loadChannels();
-        } else {
-          this.$toast.error(String(this.$t('join.notFound')));
-        }
+        this.loaded = true;
       }
     },
   },
   mounted() {
-    this.loadChannels();
+    this.load();
+    this.timer = window.setInterval(() => this.load(true), REFRESH_INTERVAL_MS);
+  },
+  unmounted() {
+    window.clearInterval(this.timer);
   },
 });
 </script>
 
 <style scoped>
-.public-channels-container {
-  display: grid;
-  width: 100%;
-  height: 100%;
-  justify-items: center;
-  align-content: start;
-  padding: 30px 16px;
-  box-sizing: border-box;
-}
+.head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.head .icon-btn { margin-right: -10px; }
+.busy .app-icon { animation: turn .8s linear infinite; }
+@keyframes turn { to { transform: rotate(360deg); } }
 
-.public-channels-wrapper {
-  width: 100%;
-  max-width: 560px;
-}
+.state { display: grid; justify-items: center; gap: 16px; padding: 64px 0; color: var(--text-2); text-align: center; }
+.state-icon { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 22px; background: var(--surface); color: var(--text-3); }
 
-.header-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 18px;
-}
+.rooms { display: grid; gap: 12px; margin-top: 20px; padding: 0; list-style: none; }
+.room { display: flex; align-items: center; gap: 16px; padding: 18px 20px; color: var(--text); }
+.info { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.info strong { overflow: hidden; font-size: 17px; line-height: 24px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.info small { color: var(--text-3); font-size: 14px; line-height: 20px; }
+.enter { flex: none; padding: 9px 16px; border-radius: 12px; background: var(--accent-soft); color: var(--accent-text); font-size: 15px; line-height: 22px; font-weight: 600; }
 
-.form-title {
-  font-size: 1.4em;
-  font-weight: bold;
-}
-
-.refresh-button {
-  padding: 7px 14px;
-  cursor: pointer;
-  background: transparent;
-  border: 1px solid var(--menu-hover-color);
-  color: var(--base-color);
-  border-radius: 6px;
-}
-
-.list-spinner {
-  width: 60px;
-  height: 60px;
-  margin: 40px auto;
-  display: block;
-}
-
-.empty-message {
-  text-align: center;
-  color: var(--sub-color, #888);
-  margin-top: 40px;
-  line-height: 1.8;
-}
-
-.empty-create {
-  display: block;
-  margin-top: 8px;
-}
-
-.channel-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.channel-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 14px 16px;
-  border: 1px solid var(--menu-hover-color);
-  border-radius: 8px;
-}
-
-.channel-info {
-  min-width: 0;
-}
-
-.channel-title {
-  font-size: 1.05em;
-  font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.channel-meta {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 6px;
-  font-size: 0.85em;
-  color: var(--sub-color, #888);
-}
-
-.badge.locked {
-  color: #e0883d;
-}
-
-.badge.open {
-  color: #3ec46d;
-}
-
-.join-button {
-  padding: 9px 18px;
-  cursor: pointer;
-  white-space: nowrap;
+@media (hover: hover) {
+  .room:hover .enter { background: var(--accent); color: #fff; }
 }
 </style>

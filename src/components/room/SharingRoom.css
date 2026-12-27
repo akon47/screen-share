@@ -1,0 +1,321 @@
+/*
+ * One set of parts, three arrangements:
+ *   side     PC, tablet held sideways   picture | panel, controls below the picture
+ *   stacked  phone, tablet upright      picture, controls, panel from top to bottom
+ *   compact  phone held sideways        picture fills the screen, bars float over it
+ * Full screen ("immersive") uses the floating bars everywhere.
+ */
+.room {
+  --stage: #0d1015;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  position: fixed;
+  top: var(--app-top, 0px);
+  left: 0;
+  width: 100%;
+  height: var(--app-height, 100%);
+  display: grid;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+/* ---- Arrangements ---- */
+.side {
+  grid-template: 'top top' 60px 'stage panel' minmax(0, 1fr) 'bar panel' 77px / minmax(0, 1fr) 0;
+}
+
+.side.panel-open { grid-template-columns: minmax(0, 1fr) 360px; }
+
+.stacked {
+  grid-template: 'top' auto 'stage' auto 'bar' auto 'panel' minmax(0, 1fr) / minmax(0, 1fr);
+}
+
+.compact { grid-template: 'stage panel' minmax(0, 1fr) / minmax(0, 1fr) 0; }
+.compact.panel-open { grid-template-columns: minmax(0, 1fr) min(320px, 44%); }
+
+.immersive { grid-template: 'stage' minmax(0, 1fr) / minmax(0, 1fr); background: #000; }
+
+.over { grid-template: 'stage' minmax(0, 1fr) / minmax(0, 1fr); }
+.over .top-bar, .over .control-bar, .over .panel { display: none; }
+.room.over .stage, .room.immersive .stage { height: auto; }
+
+/* ---- Top bar ---- */
+.top-bar {
+  grid-area: top;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px 12px 8px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.title { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 8px; padding-left: 4px; }
+.title strong { overflow: hidden; font-size: 17px; line-height: 24px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.title small { flex: none; color: var(--text-3); font-size: 14px; line-height: 20px; }
+
+.chip, .leave { flex: none; display: flex; align-items: center; min-height: 40px; border: 0; border-radius: 12px; background: var(--surface-2); font-size: 14px; line-height: 20px; font-weight: 600; white-space: nowrap; }
+.chip { gap: 8px; padding: 0 12px; color: var(--text-2); }
+.leave { padding: 0 14px; background: var(--danger-soft); color: var(--danger); }
+.dark-theme .leave { color: #ff8b8f; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--good); }
+.dot.fair { background: var(--fair); }
+.dot.poor { background: var(--poor); }
+
+.stacked .top-bar { padding-top: calc(6px + env(safe-area-inset-top)); padding-bottom: 6px; border-bottom: 0; }
+.stacked .top-bar .mark { display: none; }
+
+/* ---- Picture ---- */
+.stage {
+  grid-area: stage;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--stage);
+  color: #fff;
+}
+
+/* Exactly as high as the picture needs, but never so high that the chat is squeezed out.
+   Whole pixels where round() is known, so that the icons below stay sharp. */
+.stacked .stage { width: 100%; height: clamp(200px, calc(100vw / var(--ratio)), 50vh); height: round(up, clamp(200px, calc(100vw / var(--ratio)), 50vh), 1px); }
+.stacked.keyboard-open .stage { height: clamp(120px, calc(100vw / var(--ratio)), calc(var(--app-height, 100vh) * .42)); height: round(up, clamp(120px, calc(100vw / var(--ratio)), calc(var(--app-height, 100vh) * .42)), 1px); }
+
+.cover {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  gap: 12px;
+  width: 100%;
+  padding: 16px 24px;
+  overflow-y: auto;
+  border: 0;
+  background: var(--stage);
+  color: #fff;
+  text-align: center;
+}
+
+.cover-icon { display: grid; place-items: center; flex: none; width: 56px; height: 56px; border-radius: 20px; background: rgba(255, 255, 255, .12); }
+.cover h2 { font-size: 18px; font-weight: 600; line-height: 26px; }
+.cover h2, .cover p { text-wrap: balance; }
+.cover p { max-width: 460px; color: rgba(255, 255, 255, .72); font-size: 15px; line-height: 24px; }
+.cover .btn { flex: none; min-width: 180px; margin-top: 4px; }
+.cover .btn:focus-visible { outline-color: #fff; }
+.tap-to-play .cover-icon { background: var(--accent); }
+
+.sound-hint {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px 0 14px;
+  border: 0;
+  border-radius: 22px;
+  background: rgba(20, 24, 31, .86);
+  color: #fff;
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .3);
+}
+
+.draw-tools { position: absolute; z-index: 3; left: 50%; bottom: 12px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 16px); }
+.overlay .draw-tools { bottom: auto; top: calc(12px + env(safe-area-inset-top)); }
+.overlay .sound-hint { bottom: calc(90px + var(--safe-bottom)); }
+
+.floating { position: absolute; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; }
+.floating span { position: absolute; bottom: 8px; font-size: 40px; line-height: 1; animation: rise 2.6s ease-out forwards; }
+
+@keyframes rise {
+  0% { transform: translateY(0) scale(.6); opacity: 0; }
+  15% { transform: translateY(-20px) scale(1); opacity: 1; }
+  100% { transform: translateY(-320px) scale(1.15); opacity: 0; }
+}
+
+/* ---- Controls ---- */
+.control-bar {
+  grid-area: bar;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: 6px 4px;
+  background: var(--surface);
+}
+
+.side .control-bar { border-top: 1px solid var(--line); }
+.stacked .control-bar { justify-content: space-evenly; border-bottom: 1px solid var(--line); }
+.stacked.keyboard-open .control-bar { display: none; }
+
+.control {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  flex: 0 1 72px;
+  min-width: 0;
+  height: 60px;
+  padding: 0 2px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--text-2);
+  transition: background-color .15s ease;
+}
+
+.control-icon { position: relative; }
+.control-label { font-size: 12px; font-weight: 500; line-height: 16px; white-space: nowrap; }
+.control.on { color: var(--accent-text); background: var(--accent-soft); }
+.control.danger { color: var(--danger); }
+
+.control-icon b, .tabs b, .row b {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--danger);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+
+.control-icon b { position: absolute; top: -6px; left: 14px; }
+
+/* ---- Bars floating over the picture ---- */
+.overlay .top-bar, .overlay .control-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  transition: opacity .2s ease, visibility 0s;
+}
+
+.overlay .top-bar { top: 0; padding: calc(8px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 28px calc(16px + env(safe-area-inset-left)); background: linear-gradient(rgba(0, 0, 0, .8), rgba(0, 0, 0, .55) 60%, transparent); pointer-events: none; }
+.overlay .top-bar > button { pointer-events: auto; }
+.overlay .title small { color: rgba(255, 255, 255, .75); }
+.overlay .chip { background: rgba(20, 24, 31, .7); color: #fff; }
+.overlay .leave { background: var(--danger); color: #fff; }
+
+/* A solid pill: labels on a fading background vanish over a white document. */
+.overlay .control-bar {
+  right: auto;
+  left: 50%;
+  bottom: calc(10px + var(--safe-bottom));
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 16px);
+  padding: 4px;
+  border-radius: 20px;
+  background: rgba(20, 24, 31, .88);
+}
+.overlay .control { flex: 0 0 72px; color: #fff; }
+.overlay .control.on { background: rgba(255, 255, 255, .22); color: #fff; }
+.overlay .control.danger { color: #ff9a9e; }
+
+/* The open panel is beside the picture, not under the floating bars. */
+.compact.panel-open:not(.immersive) .top-bar { right: min(320px, 44%); }
+.compact.panel-open:not(.immersive) .control-bar { left: calc((100% - min(320px, 44%)) / 2); max-width: calc(100% - min(320px, 44%) - 16px); }
+
+.quiet { cursor: none; }
+.quiet .top-bar, .quiet .control-bar { opacity: 0; visibility: hidden; transition: opacity .2s ease, visibility 0s .2s; }
+
+/* ---- Panel ---- */
+.panel {
+  grid-area: panel;
+  display: grid;
+  grid-template: 'tabs' auto 'body' minmax(0, 1fr) / minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.side .panel, .compact .panel { border-left: 1px solid var(--line); }
+.compact .panel { padding-right: env(safe-area-inset-right); }
+
+.tabs { grid-area: tabs; display: flex; align-items: center; gap: 4px; padding: 0 8px 0 16px; border-bottom: 1px solid var(--line); }
+.tabs [role=tab] {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+  margin-right: 16px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-3);
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 600;
+}
+.tabs [aria-selected=true] { color: var(--text); }
+.tabs [aria-selected=true]::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--text); }
+.tabs .icon-btn { margin-left: auto; }
+.stacked.keyboard-open .tabs { display: none; }
+.stacked.keyboard-open .panel { --safe-bottom: 0px; }
+
+.chat-part, .people-part { grid-area: body; min-height: 0; visibility: hidden; }
+.chat-part.current, .people-part.current { visibility: visible; }
+
+/* An upright tablet has room for both at once. */
+@media (min-width: 700px) {
+  .stacked .panel { grid-template: 'chat people' minmax(0, 1fr) / minmax(0, 1fr) 280px; }
+  .stacked .tabs { display: none; }
+  .stacked .chat-part, .stacked .people-part { visibility: visible; }
+  .stacked .chat-part { grid-area: chat; }
+  .stacked .people-part { grid-area: people; border-left: 1px solid var(--line); }
+}
+
+/* ---- Menus ---- */
+.menu-layer { position: fixed; inset: 0; z-index: 20; }
+.menu {
+  position: absolute;
+  transform: translateX(-50%);
+  width: 260px;
+  max-height: calc(100% - 120px);
+  padding: 8px;
+  overflow-y: auto;
+  border-radius: 18px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 0 0 1px var(--line), var(--shadow-2);
+}
+
+.menu.reactions { display: flex; width: 312px; }
+.emoji { flex: 1; height: 48px; padding: 0; border: 0; border-radius: 12px; background: transparent; font-size: 28px; line-height: 1; }
+.menu h3 { padding: 8px 12px; color: var(--text-3); font-size: 14px; line-height: 20px; font-weight: 600; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; padding: 0 12px; border: 0; border-radius: 12px; background: transparent; font-size: 16px; line-height: 24px; text-align: left; }
+.row.lead span { flex: 1; }
+.row.danger { color: var(--danger); }
+.row[aria-checked=true] { color: var(--accent-text); font-weight: 600; }
+.menu dl { margin: 0; }
+.menu dl > div { display: flex; justify-content: space-between; gap: 12px; padding: 6px 12px; font-size: 14px; line-height: 20px; }
+.menu dt { color: var(--text-3); }
+.menu dd { margin: 0; font-weight: 500; font-variant-numeric: tabular-nums; }
+
+.menu.sheet { left: 0; right: 0; bottom: 0; width: 100%; max-height: 80%; transform: none; padding: 12px 12px calc(12px + var(--safe-bottom)); border-radius: 22px 22px 0 0; box-shadow: 0 0 0 100vmax rgba(12, 16, 24, .5); }
+
+@media (hover: hover) {
+  .control:hover, .row:hover, .emoji:hover { background: var(--surface-2); }
+  .control.on:hover { background: var(--accent-soft); }
+  .overlay .control:hover { background: rgba(255, 255, 255, .16); }
+  .chip:hover { background: var(--surface-3); }
+  .overlay .chip:hover { background: rgba(60, 66, 76, .8); }
+}

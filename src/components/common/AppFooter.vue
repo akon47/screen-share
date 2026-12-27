@@ -1,17 +1,8 @@
 <template>
-  <div class="footer-container">
-
-    <div class="metas">
-      <div class="links">
-        <a href="https://github.com/akon47/screen-share">
-          <img src="https://img.shields.io/badge/GitHub-Repository-red?style=flat&logo=github"/>
-        </a>
-      </div>
-      <div class="counter">
-        <img src="https://counter.kimhwan.com?key=screenshare.kimhwan.kr"/>
-      </div>
-    </div>
-  </div>
+  <footer class="app-footer">
+    <a href="https://github.com/akon47/screen-share" target="_blank" rel="noopener">GitHub</a>
+    <img v-if="counterVisible" src="https://counter.kimhwan.com?key=screenshare.kimhwan.kr" height="20" alt="" @error="counterVisible = false"/>
+  </footer>
 </template>
 
 <script lang="ts">
@@ -19,39 +10,30 @@ import { defineComponent } from 'vue';
 
 export default defineComponent({
   name: 'AppFooter',
+  data() {
+    return { counterVisible: true };
+  },
 });
 </script>
 
 <style scoped>
-
-.footer-container {
+.app-footer {
   display: flex;
-  flex-direction: column;
-  height: 100%;
-}
-
-.footer-container > .metas {
-  flex-grow: 1;
-  display: grid;
+  align-items: center;
   justify-content: center;
-  align-content: center;
-  font-size: 12px;
-
-  row-gap: 10px;
+  gap: 8px;
+  padding: 8px 16px calc(16px + env(safe-area-inset-bottom));
 }
 
-.metas > .links {
-  display: grid;
-  grid-auto-columns: auto;
-  grid-template-rows: auto;
-
-  grid-auto-flow: column;
-
-  grid-column-gap: 5px;
+.app-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 8px;
+  color: var(--text-3);
+  font-size: 14px;
+  line-height: 20px;
 }
 
-.metas > .counter {
-  justify-self: center;
-}
-
+.app-footer img { display: block; height: 20px; }
 </style>

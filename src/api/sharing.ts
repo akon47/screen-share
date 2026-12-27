@@ -33,10 +33,12 @@ function joinSharingChannel(channelId: String, joinSharingChannelRequestDto: Joi
 }
 
 // Get Channel Messages
-function getChannelMessages(channelId: string, size: number, cursorId: string | null = null) {
+function getChannelMessages(authorizationToken: string, channelId: string, size: number, cursorId: string | null = null) {
   return sharingV1.getRequest<SliceDto<SimpleMessageDto>>(`/channels/${channelId}/messages`, {
     cursorId: cursorId,
     size: size,
+  }, {
+    Authorization: authorizationToken,
   });
 }
 

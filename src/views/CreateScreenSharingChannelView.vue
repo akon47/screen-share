@@ -1,7 +1,9 @@
 <template>
-  <div class="create-screen-sharing-channel-container">
-    <create-channel-form />
-  </div>
+  <main class="page">
+    <h1 class="page-title">{{ $t('create.title') }}</h1>
+    <p class="page-lead">{{ $t('create.lead') }}</p>
+    <create-channel-form/>
+  </main>
 </template>
 
 <script lang="ts">
@@ -13,14 +15,3 @@ export default defineComponent({
   components: { CreateChannelForm },
 });
 </script>
-
-<style scoped>
-
-.create-screen-sharing-channel-container {
-  display: grid;
-
-  width: 100%;
-  height: 100%;
-}
-
-</style>

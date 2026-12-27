@@ -1,4 +1,3 @@
-import store from '../../store';
 import axios, { AxiosError, AxiosInstance, AxiosRequestConfig, AxiosResponse } from 'axios';
 import DataTransferObject, { ErrorResponseDto } from '../models/common.dtos';
 

@@ -1,7 +1,11 @@
 <template>
-  <div class="join-screen-sharing-channel-container">
-    <join-channel-form />
-  </div>
+  <main class="page">
+    <h1 class="page-title">{{ $t('join.title') }}</h1>
+    <p class="page-lead">{{ $t('join.lead') }}</p>
+    <section class="card">
+      <join-channel-form primary/>
+    </section>
+  </main>
 </template>
 
 <script lang="ts">
@@ -15,12 +19,5 @@ export default defineComponent({
 </script>
 
 <style scoped>
-
-.join-screen-sharing-channel-container {
-  display: grid;
-
-  width: 100%;
-  height: 100%;
-}
-
+.card { margin-top: 24px; }
 </style>

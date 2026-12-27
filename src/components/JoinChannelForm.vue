@@ -1,78 +1,46 @@
 <template>
-  <div class="form-container">
-    <div class="form-wrapper">
-      <div class="form-title">{{ $t('join.title') }}</div>
-      <div>
-        <input :class="{'invalid': channelId && !isChannelIdValid}"
-               type="text" id="channel-id" v-model="channelId" :placeholder="$t('join.channelIdPlaceholder')" maxlength="36"/>
-      </div>
-      <div>
-        <input :class="{'invalid': password && !isPasswordValid}"
-               type="text" id="channel-password" v-model="password" :placeholder="$t('join.passwordPlaceholder')"
-               maxlength="16"/>
-      </div>
-      <button :disabled="!isChannelIdValid || !isPasswordValid || isLoading"
-              @click="joiningSharingChannel">
-        {{ $t('join.join') }}
-      </button>
-      <div class="footer-message">
-        {{ $t('join.createPrompt') }}
-        <router-link to="/screen-sharing/create-channel">
-          {{ $t('join.goCreate') }}
-        </router-link>
-      </div>
-    </div>
-  </div>
+  <form class="join-form" @submit.prevent="join">
+    <label class="field" for="channel-id">
+      <span class="label">{{ $t('join.channelId') }}</span>
+      <input id="channel-id" v-model="text" class="input" type="text" :placeholder="$t('join.channelIdPlaceholder')"
+             :aria-invalid="!!error" inputmode="url" enterkeyhint="go" autocomplete="off" autocapitalize="off" spellcheck="false"
+             @input="error = ''"/>
+    </label>
+    <p v-if="error" class="field-error" role="alert">{{ error }}</p>
+    <button type="submit" class="btn block" :class="{ primary, large: primary }" :disabled="!text.trim()">
+      <app-icon name="enter"/>{{ $t('join.join') }}
+    </button>
+  </form>
 </template>
 
 <script lang="ts">
 import { defineComponent } from 'vue';
-import { joinSharingChannel } from '@/api/sharing';
-import { HttpApiError } from '@/api/common/httpApiClient';
+import AppIcon from '@/components/common/AppIcon.vue';
+import { extractChannelId } from '@/utils/roomSession';
 
 export default defineComponent({
   name: 'JoinChannelForm',
-  data() {
-    return {
-      channelId: '',
-      password: '',
-      isLoading: false,
-    };
+  components: { AppIcon },
+  props: {
+    primary: { type: Boolean, default: false },
   },
-  computed: {
-    isChannelIdValid(): boolean {
-      const regex = /^[0-9a-fA-F]{8}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{12}$/gi;
-      return regex.test(this.channelId);
-    },
-    isPasswordValid(): boolean {
-      return this.password.length < 16;
-    },
+  data() {
+    return { text: '', error: '' };
   },
   methods: {
-    joiningSharingChannel() {
-      this.isLoading = true;
-      joinSharingChannel(this.channelId, {
-        password: this.password,
-      })
-      .then((joinSharingChannelResponse) => {
-        this.$router.push(`/screen-sharing/${joinSharingChannelResponse.channelId}?guestToken=${joinSharingChannelResponse.guestToken}`);
-      })
-      .catch((error: HttpApiError) => {
-        if (error.isUnauthorized()) {
-          this.$toast.error('Please check the channel password.');
-        } else if (error.isNotFound()) {
-          this.$toast.error('This channel does not exist.');
-        }
-      })
-      .finally(() => {
-        this.isLoading = false;
-      });
+    // The room itself asks for the password, and only when there is one.
+    join() {
+      const channelId = extractChannelId(this.text);
+      if (!channelId) {
+        this.error = String(this.$t('join.invalidId'));
+        return;
+      }
+      this.$router.push(`/screen-sharing/${channelId}`);
     },
   },
 });
 </script>
 
 <style scoped>
-
-
+.join-form { display: grid; gap: 12px; }
 </style>

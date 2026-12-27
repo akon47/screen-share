@@ -58,8 +58,10 @@ export interface JoinSharingChannelResponseDto extends DataTransferObject {
   readonly userId: string;
   // channel id
   readonly channelId: string;
-  // channel owner token
+  // channel guest token
   readonly guestToken: string;
+  // channel title (absent on older servers)
+  readonly title?: string | null;
 }
 
 // dto for write message
