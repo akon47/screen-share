@@ -1,0 +1,7 @@
+.git
+node_modules
+dist
+docs
+# Settings of the machine this is built on do not belong into the image.
+.env.local
+.env.*.local

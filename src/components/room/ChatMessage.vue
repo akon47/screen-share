@@ -39,7 +39,8 @@ export default defineComponent({
       return at.isSame(dayjs(), 'day') ? at.format('HH:mm') : at.format('MM.DD HH:mm');
     },
     parts(): { text: string; link: boolean }[] {
-      return this.message.message.split(/(https?:\/\/[^\s<>"']+)/g)
+      // What ends a sentence is not part of the address.
+      return this.message.message.split(/(https?:\/\/[^\s<>"']*[^\s<>"'.,!?;:)\]}…。、])/g)
         .filter(Boolean)
         .map((text) => ({ text, link: /^https?:\/\//.test(text) }));
     },

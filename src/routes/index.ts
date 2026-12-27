@@ -2,7 +2,6 @@ import {
   createRouter,
   createWebHistory,
 } from 'vue-router';
-import { saveRoomSession } from '@/utils/roomSession';
 
 const router = createRouter({
   history: createWebHistory(),
@@ -40,16 +39,8 @@ const router = createRouter({
       name: 'ScreenSharingChannel',
       component: () => import('../views/ScreenSharingChannelView.vue'),
       props: true,
-      // Addresses from before the token moved out of the URL still work once.
-      beforeEnter: (to) => {
-        const { hostToken, guestToken } = to.query;
-        const token = hostToken || guestToken;
-        if (typeof token !== 'string') {
-          return true;
-        }
-        saveRoomSession(String(to.params.channelId), { role: hostToken ? 'host' : 'guest', token });
-        return { path: to.path, replace: true };
-      },
+      // A link must not be able to choose the seat somebody takes: nothing after "?" counts.
+      beforeEnter: (to) => (Object.keys(to.query).length > 0 ? { path: to.path, replace: true } : true),
     },
     {
       path: '/:pathMatch(.*)*',
@@ -58,6 +49,14 @@ const router = createRouter({
       meta: { titleKey: 'notFound.title' },
     },
   ],
+});
+
+// Google Analytics reports every change of the address, and with the next one the address
+// before it. So nothing is measured any more once this tab has been in a room.
+router.beforeEach((to) => {
+  if (to.name === 'ScreenSharingChannel' && process.env.VUE_APP_GA_ID) {
+    (window as any)[`ga-disable-${process.env.VUE_APP_GA_ID}`] = true;
+  }
 });
 
 // After a deploy an open tab may ask for a file that no longer exists.

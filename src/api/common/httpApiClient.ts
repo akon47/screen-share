@@ -1,4 +1,4 @@
-import axios, { AxiosError, AxiosInstance, AxiosRequestConfig, AxiosResponse } from 'axios';
+import axios, { AxiosError, AxiosInstance, AxiosRequestConfig, AxiosResponse, InternalAxiosRequestConfig } from 'axios';
 import DataTransferObject, { ErrorResponseDto } from '../models/common.dtos';
 
 export const serverUrl = process.env.VUE_APP_API_BASE_URI;
@@ -33,6 +33,8 @@ export interface HttpApiError extends Error {
   isUnauthorized(): boolean;
 
   isForbidden(): boolean;
+
+  isTooManyRequests(): boolean;
 }
 
 export function createHttpApiClient(uri: string): HttpApiClient {
@@ -86,6 +88,8 @@ class AxiosHttpApiErrorImpl implements HttpApiError {
   public isNotFound = () => this.statusCode == 404;
 
   public isConflict = () => this.statusCode == 409;
+
+  public isTooManyRequests = () => this.statusCode == 429;
 
   public getCustomAxiosRequestConfig(): CustomAxiosRequestConfig {
     const requestConfig = this.config as CustomAxiosRequestConfig;
@@ -166,7 +170,7 @@ class AxiosHttpApiClientImpl implements HttpApiClient {
   private setInterceptors(instance: AxiosInstance) {
     // Add a request interceptor
     instance.interceptors.request.use(
-      (config: AxiosRequestConfig) => {
+      (config: InternalAxiosRequestConfig) => {
         return config;
       },
       (error: Error) => {

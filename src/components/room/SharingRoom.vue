@@ -190,6 +190,8 @@ const REACTION_LIFETIME_MS = 2600;
 const CONTROLS_HIDE_MS = 3500;
 // Sent by the server when another connection takes over this seat.
 const CLOSE_REPLACED = 4500;
+// Sent by the server when the token is not valid any more: trying again is pointless.
+const CLOSE_INVALID_TOKEN = 4401;
 const BAR_ITEM_WIDTH = 72;
 // Below this width an open panel leaves too little of the picture.
 const PANEL_ROOM_PX = 960;
@@ -795,6 +797,10 @@ export default defineComponent({
       }
       if (event.code === CLOSE_REPLACED) {
         this.finish('replaced');
+        return;
+      }
+      if (event.code === CLOSE_INVALID_TOKEN) {
+        this.$emit('expired');
         return;
       }
       this.signalingDown = true;

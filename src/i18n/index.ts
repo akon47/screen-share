@@ -60,6 +60,7 @@ const messages = {
       passwordMessage: '방을 만든 사람에게 받은 비밀번호를 입력해 주세요.',
       passwordPlaceholder: '비밀번호',
       invalidPassword: '비밀번호가 맞지 않아요.',
+      tooManyTries: '비밀번호를 여러 번 틀렸어요. 5분 뒤에 다시 해 주세요.',
       notFound: '없거나 이미 끝난 방이에요.',
     },
     publicList: {
@@ -240,6 +241,7 @@ const messages = {
       passwordMessage: 'Enter the password you got from the host.',
       passwordPlaceholder: 'Password',
       invalidPassword: 'That password is not correct.',
+      tooManyTries: 'Too many wrong passwords. Please try again in 5 minutes.',
       notFound: 'This room does not exist or has ended.',
     },
     publicList: {

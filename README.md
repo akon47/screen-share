@@ -33,7 +33,7 @@ A browser-based screen sharing service. Start sharing your screen in one click a
 - **Friendly automatic nicknames** such as *Bold Koala*, shown in each viewer's own language, which can be changed at any time.
 - **Emoji reactions** that float over the shared screen for everyone to see.
 - **Live host annotations** — draw over your screen with a pen/eraser, color and width selection. Strokes are broadcast to all viewers, replayed for late joiners, and can be cleared at any time.
-- **Host moderation** — kick viewers from the room.
+- **Host moderation** — remove viewers from the room.
 
 ### Quality & reliability
 - **Connection quality indicator** (good / fair / poor) showing packet loss, RTT and bitrate.
@@ -59,17 +59,38 @@ A browser-based screen sharing service. Start sharing your screen in one click a
 - Vue 3 + TypeScript, Vuex, Vue Router, Vue I18n
 - WebRTC for peer-to-peer media, SockJS over WebSocket for signaling
 
+## 🔒 Privacy
+- Picture and sound go straight from the host to the viewers, encrypted by WebRTC (DTLS-SRTP). Where only a relay (TURN) gets through, it passes on encrypted packets it cannot read.
+- Chat, nicknames and the room list pass through the [server](https://github.com/akon47/screen-share-server). A room and its messages are deleted once everybody has left.
+- Anyone with the invite link can join, so set a password for anything that is not public. The link never contains the host's rights.
+- Room addresses are not reported to analytics.
+
 ## 💻 Development
+Node.js 18 or later and a running [screen-share-server](https://github.com/akon47/screen-share-server) are needed. The addresses in `.env` belong to the public service, which does not accept other origins, so point your copy at your own server in a file named `.env.local` (it is ignored by git):
+
+```bash
+VUE_APP_BASE_URI=http://localhost:8081
+VUE_APP_API_BASE_URI=http://localhost:8080
+VUE_APP_WEBSOCKET_URI=http://localhost:8080/ws
+VUE_APP_GA_ID=
+```
+
 ```bash
 # install dependencies
-npm install
+npm ci
 
-# run the dev server
-npm run serve
+# run the dev server on http://localhost:8081
+npm run serve -- --port 8081
 
-# build for production
+# check and build for production (into dist/)
+npm run lint -- --no-fix
 npm run build
+
+# or build an image that serves it with nginx
+docker build -t screen-share .
 ```
+
+Browsers only allow capturing a screen on `https://` and on `localhost`.
 
 ## 💁 Feature Request
 - If you have any features you want, please request them on the [issues](https://github.com/akon47/screen-share/issues) with the **Feature Request** label.

@@ -1,7 +1,7 @@
 import i18n from '@/i18n';
 import { HttpApiError } from '@/api/common/httpApiClient';
 
-type Check = 'isUnauthorized' | 'isNotFound' | 'isConflict';
+type Check = 'isUnauthorized' | 'isNotFound' | 'isConflict' | 'isTooManyRequests';
 
 export function isApiError(error: unknown, check: Check): boolean {
   const apiError = error as HttpApiError | undefined;
@@ -12,6 +12,7 @@ export function isApiError(error: unknown, check: Check): boolean {
 export function apiErrorText(error: unknown): string {
   const key = isApiError(error, 'isNotFound') ? 'join.notFound'
     : isApiError(error, 'isUnauthorized') ? 'common.expired'
-      : 'common.requestFailed';
+      : isApiError(error, 'isTooManyRequests') ? 'join.tooManyTries'
+        : 'common.requestFailed';
   return String((i18n.global as any).t(key));
 }

@@ -23,17 +23,20 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" media="print" onload="this.media='all'"
         href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <% if (process.env.VUE_APP_GA_ID) { %>
   <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-75E0KSYKKT"></script>
   <script>
+    // A room address is an invitation and must not be reported. See also src/routes/index.ts.
+    if (/[0-9a-f]{8}-[0-9a-f-]{27}/i.test(location.pathname)) {
+      window['ga-disable-<%= VUE_APP_GA_ID %>'] = true;
+    }
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
-    // A room address is an invitation: neither its id nor anything after "?" is reported.
-    gtag('config', 'G-75E0KSYKKT', {
-      page_location: location.origin + location.pathname.replace(/[0-9a-f]{8}-[0-9a-f-]{27}/i, 'room')
-    });
+    gtag('config', '<%= VUE_APP_GA_ID %>', { page_location: location.origin + location.pathname });
   </script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=<%= VUE_APP_GA_ID %>"></script>
+  <% } %>
 </head>
 <body>
 <noscript>
